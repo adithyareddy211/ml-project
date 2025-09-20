@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Text-Based Spam Detector</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(to right, #4b6cb7, #182848);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+        h1 {
+            text-align: center;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 12px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            resize: none;
+            outline: none;
+            margin-bottom: 20px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #ff9800;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+        button:hover {
+            background: #e68900;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            display: none;
+        }
+        .spam {
+            background-color: rgba(255, 0, 0, 0.2);
+            color: #ff4d4d;
+        }
+        .not-spam {
+            background-color: rgba(0, 255, 100, 0.2);
+            color: #00ff99;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Text Based Spam Detector</h1>
+        <textarea id="message" placeholder="Enter your message here..."></textarea>
+        <button onclick="checkSpam()">Check Spam</button>
+        <div id="result" class="result"></div>
+    </div>
+
+    <script>
+        async function checkSpam() {
+            let message = document.getElementById('message').value.trim();
+            let resultDiv = document.getElementById('result');
+
+            if (message === "") {
+                alert("Please enter a message.");
+                return;
+            }
+
+            // Show loading message
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.innerHTML = 'Checking...';
+
+            try {
+                let response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: message })
+                });
+
+                let data = await response.json();
+
+                if (data.prediction === "Spam") {
+                    resultDiv.classList.add('spam');
+                } else {
+                    resultDiv.classList.add('not-spam');
+                }
+                resultDiv.innerHTML = `Prediction: ${data.prediction}`;
+
+            } catch (error) {
+                console.error(error);
+                resultDiv.innerHTML = "Error connecting to server.";
+                resultDiv.classList.add('spam');
+            }
+        }
+    </script>
+</body>
+</html>
